@@ -5,6 +5,7 @@ using Test
 using GeoInterface.Wrappers
 using GeoInterface: Point
 using CairoMakie
+using Extents: Extent
 
 @testset "Makie plotting MultiLineString shows additional lines #83" begin
     mls = MultiLineString([LineString([(0, 0), (3, 0), (3, 3), (0, 3), (0, 0)]), LineString([(1, 1), (2, 1), (2, 2), (1, 2), (1, 1)])])
@@ -82,4 +83,14 @@ end
     # number of elements post conversion as pre conversion.  This
     # allows colors to be propagated correctly through the array.
     @test_nowarn Makie.poly(polys; color = 1:length(polys))
+end
+
+@testset "Extent" begin
+    ext = Extent(X=(1.0, 3.0), Y=(2.0, 4.0))
+    @test Makie.plottype(ext) == Makie.Poly
+    @test Makie.plottype([ext, ext]) == Makie.Poly
+    fig, ax, plt = Makie.plot(ext)
+    @test plt isa Makie.Poly
+    @test Makie.plot([ext, Extent(X=(4.0, 5.0), Y=(1.0, 2.0))]).plot isa Makie.Poly
+    @test Makie.lines(ext).plot isa Makie.Lines
 end

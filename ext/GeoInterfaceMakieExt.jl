@@ -53,7 +53,7 @@ end
 function _plottype_from_geomtrait(::Union{GI.PointTrait,GI.MultiPointTrait})
     Makie.Scatter
 end
-function _plottype_from_geomtrait(::Union{GI.GeometryCollectionTrait,GI.PolygonTrait,GI.MultiPolygonTrait,GI.LinearRingTrait})
+function _plottype_from_geomtrait(::Union{GI.GeometryCollectionTrait,GI.PolygonTrait,GI.RectangleTrait,GI.MultiPolygonTrait,GI.LinearRingTrait})
     Makie.Poly
 end
 
@@ -174,5 +174,7 @@ to_multipoint(::GI.MultiPointTrait, geom) = GI.convert(GB, geom)
 
 # Enable Makie.jl for GI wrappers
 GI.@enable_makie Makie GI.WrapperGeometry
+# and for Extents, which GeoInterface implements as RectangleTrait geometries
+GI.@enable_makie Makie GI.Extents.Extent
 
 end
