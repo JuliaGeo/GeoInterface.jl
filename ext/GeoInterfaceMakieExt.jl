@@ -53,7 +53,7 @@ end
 function _plottype_from_geomtrait(::Union{GI.PointTrait,GI.MultiPointTrait})
     Makie.Scatter
 end
-function _plottype_from_geomtrait(::Union{GI.GeometryCollectionTrait,GI.PolygonTrait,GI.MultiPolygonTrait,GI.LinearRingTrait})
+function _plottype_from_geomtrait(::Union{GI.GeometryCollectionTrait,GI.AbstractPolygonTrait,GI.MultiPolygonTrait,GI.LinearRingTrait})
     Makie.Poly
 end
 
@@ -77,14 +77,14 @@ _nan_geom(::GI.PointTrait, ndims = 2, T = Float64) = GB.Point{ndims, T}(NaN)
 _nan_geom(::GI.MultiPointTrait, ndims = 2, T = Float64) = GB.MultiPoint(_nan_geom(GI.PointTrait(), ndims, T))
 _nan_geom(::GI.LineStringTrait, ndims = 2, T = Float64) = GB.LineString([_nan_geom(GI.PointTrait(), ndims, T)])
 _nan_geom(::GI.MultiLineStringTrait, ndims = 2, T = Float64) = GB.MultiLineString([_nan_geom(GI.LineStringTrait(), ndims, T)])
-_nan_geom(::GI.PolygonTrait, ndims = 2, T = Float64) = GB.Polygon([_nan_geom(GI.PointTrait(), ndims, T)])
+_nan_geom(::GI.AbstractPolygonTrait, ndims = 2, T = Float64) = GB.Polygon([_nan_geom(GI.PointTrait(), ndims, T)])
 _nan_geom(::GI.MultiPolygonTrait, ndims = 2, T = Float64) = GB.MultiPolygon([_nan_geom(GI.PolygonTrait(), ndims, T)])
 
 # Munging utilities for mixed geometry arrays
 # Taken from GeoMakie.jl
 
 
-_multi_trait(::Union{GI.PolygonTrait, GI.MultiPolygonTrait}) = GI.MultiPolygonTrait()
+_multi_trait(::Union{GI.AbstractPolygonTrait, GI.MultiPolygonTrait}) = GI.MultiPolygonTrait()
 _multi_trait(::Union{GI.LineStringTrait, GI.MultiLineStringTrait}) = GI.MultiLineStringTrait()
 _multi_trait(::Union{GI.PointTrait, GI.MultiPointTrait}) = GI.MultiPointTrait()
 
@@ -136,11 +136,11 @@ to_multipoly(poly::Vector{GB.Polygon}) = GB.MultiPolygon(poly)
 to_multipoly(mp::GB.MultiPolygon) = mp
 to_multipoly(geom) = to_multipoly(GI.trait(geom), geom)
 to_multipoly(::Nothing, geom::AbstractVector) = to_multipoly.(GI.trait.(geom), geom)
-to_multipoly(::GI.PolygonTrait, geom) = GB.MultiPolygon([GI.convert(GB, geom)])
+to_multipoly(::GI.AbstractPolygonTrait, geom) = GB.MultiPolygon([GI.convert(GB, geom)])
 to_multipoly(::GI.MultiPolygonTrait, geom) = GI.convert(GB, geom)
 
 function to_multipoly(::GI.GeometryCollectionTrait, geom)
-    ls_or_mls = filter(x -> GI.geomtrait(x) isa Union{GI.MultiPolygonTrait, GI.PolygonTrait}, GI.getgeom(geom))
+    ls_or_mls = filter(x -> GI.geomtrait(x) isa Union{GI.MultiPolygonTrait, GI.AbstractPolygonTrait}, GI.getgeom(geom))
     multipolys = to_multipoly(ls_or_mls)
     return GB.MultiPolygon(vcat(getproperty.(multipolys, :polygons)...))
 end
@@ -174,5 +174,7 @@ to_multipoint(::GI.MultiPointTrait, geom) = GI.convert(GB, geom)
 
 # Enable Makie.jl for GI wrappers
 GI.@enable_makie Makie GI.WrapperGeometry
+# and for Extents, which GeoInterface implements as RectangleTrait geometries
+GI.@enable_makie Makie GI.Extents.Extent
 
 end

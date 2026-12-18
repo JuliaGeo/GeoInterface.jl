@@ -230,6 +230,15 @@ polygon_outside_hole = GI.Polygon([linearring, GI.LinearRing([(10, 20), (30, 40)
 polygon_ring_extent = GI.Polygon([GI.LinearRing(parent(linearring); extent=Extent(X=(0, 10), Y=(0, 10)))])
 @test GI.extent(polygon_ring_extent) == Extent(X=(0, 10), Y=(0, 10))
 test_display(linearring3d, "LinearRing{true, false}([(1, 2, 3), (3, 4, 5), (5, 6, 7), (1, 2, 3)])", "LinearRing([(1,2,3),(3,4,5),(5,6,7),(1,2,3)])")
+# Extents convert to a Polygon
+ext = Extent(X=(1.0, 3.0), Y=(2.0, 4.0))
+polygon_ext = @inferred GI.convert(GI.Polygon, ext)
+@test polygon_ext isa GI.Polygon{false,false}
+@test GI.testgeometry(polygon_ext)
+@test collect(GI.getpoint(polygon_ext)) == [(1.0, 2.0), (3.0, 2.0), (3.0, 4.0), (1.0, 4.0), (1.0, 2.0)]
+@test GI.extent(polygon_ext) === ext
+@test GI.convert(GI, ext) == polygon_ext
+@test_throws ArgumentError GI.convert(GI.Polygon, Extent(X=(1.0, 3.0), Y=(2.0, 4.0), Z=(0.0, 1.0)))
 
 # MultiPoint
 multipoint = GI.MultiPoint([(1, 2), (3, 4), (3, 2), (1, 4), (7, 8), (9, 10)])
