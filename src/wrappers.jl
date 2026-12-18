@@ -25,7 +25,8 @@ import Extents
 import ..GeoInterface: AbstractGeometryTrait, PointTrait, LineTrait, LineStringTrait, LinearRingTrait,
        MultiPointTrait, PolygonTrait, MultiLineStringTrait, MultiCurveTrait, MultiPolygonTrait,
        AbstractCurveTrait, GeometryCollectionTrait, FeatureTrait, FeatureCollectionTrait, PointTuple3,
-       PolyhedralSurfaceTrait, TriangleTrait, QuadTrait, PentagonTrait, HexagonTrait, RectangleTrait, TINTrait
+       PolyhedralSurfaceTrait, TriangleTrait, QuadTrait, PentagonTrait, HexagonTrait, RectangleTrait, TINTrait,
+       AbstractTrait, AbstractPolygonTrait
 
 import ..GeoInterface: isgeometry, isfeature, isfeaturecollection, is3d, ismeasured,
        trait, geomtrait, convert, x, y, z, m, extent, crs,
@@ -315,14 +316,14 @@ for (geomtype, trait, childtype, child_trait, length_check, nesting) in (
     end
 end
 
-# Rectangles, such as `Extents.Extent`, convert to a Polygon of their ring
-geointerface_geomtype(::RectangleTrait) = Polygon
-convert(::Type{Polygon}, t::RectangleTrait, geom) =
+# Subtypes of Polygon, such as a Rectangle (e.g. an `Extents.Extent`), convert to a Polygon of their rings
+geointerface_geomtype(::AbstractPolygonTrait) = Polygon
+convert(::Type{Polygon}, t::AbstractPolygonTrait, geom) =
     Polygon(collect(getring(t, geom)); extent=extent(t, geom), crs=crs(t, geom))
-# Packages without a rectangle type get a polygon
-function convert(package::Module, t::RectangleTrait, geom)
-    if isdefined(package, :geointerface_geomtype) && applicable(package.geointerface_geomtype, t)
-        return convert(package.geointerface_geomtype(t), t, geom)
+# and so they do for packages without a type for them
+function convert(package::Module, t::AbstractPolygonTrait, geom)
+    if t isa PolygonTrait || !isdefined(package, :geointerface_geomtype) || applicable(package.geointerface_geomtype, t)
+        return invoke(convert, Tuple{Module,AbstractTrait,Any}, package, t, geom)
     end
     return convert(package, PolygonTrait(), convert(Polygon, t, geom))
 end

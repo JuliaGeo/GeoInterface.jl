@@ -93,4 +93,5 @@ end
     @test plt isa Makie.Poly
     @test Makie.plot([ext, Extent(X=(4.0, 5.0), Y=(1.0, 2.0))]).plot isa Makie.Poly
     @test Makie.lines(ext).plot isa Makie.Lines
+    @test Makie.plot([ext, missing]).plot isa Makie.Poly
 end
