@@ -26,7 +26,7 @@ import ..GeoInterface: AbstractGeometryTrait, PointTrait, LineTrait, LineStringT
        MultiPointTrait, PolygonTrait, MultiLineStringTrait, MultiCurveTrait, MultiPolygonTrait,
        AbstractCurveTrait, GeometryCollectionTrait, FeatureTrait, FeatureCollectionTrait, PointTuple3,
        PolyhedralSurfaceTrait, TriangleTrait, QuadTrait, PentagonTrait, HexagonTrait, RectangleTrait, TINTrait,
-       AbstractTrait, AbstractPolygonTrait
+       AbstractPolygonTrait
 
 import ..GeoInterface: isgeometry, isfeature, isfeaturecollection, is3d, ismeasured,
        trait, geomtrait, convert, x, y, z, m, extent, crs,
@@ -322,10 +322,11 @@ convert(::Type{Polygon}, t::AbstractPolygonTrait, geom) =
     Polygon(collect(getring(t, geom)); extent=extent(t, geom), crs=crs(t, geom))
 # and so they do for packages without a type for them
 function convert(package::Module, t::AbstractPolygonTrait, geom)
-    if t isa PolygonTrait || !isdefined(package, :geointerface_geomtype) || applicable(package.geointerface_geomtype, t)
-        return invoke(convert, Tuple{Module,AbstractTrait,Any}, package, t, geom)
+    isdefined(package, :geointerface_geomtype) || throw(ArgumentError("$package does not implement `geointerface_geomtype`. Please request this be implemented in a github issue."))
+    if !(t isa PolygonTrait || applicable(package.geointerface_geomtype, t))
+        return convert(package, PolygonTrait(), convert(Polygon, t, geom))
     end
-    return convert(package, PolygonTrait(), convert(Polygon, t, geom))
+    return convert(package.geointerface_geomtype(t), t, geom)
 end
 
 function _nice_geom_str(geom, ::Bool, ::Bool, ::Int) 
