@@ -36,14 +36,15 @@ endpoint(geom) = getpoint(geom, length(geom))
 
 ## Fallbacks
 In some cases, we know the return value of a function for a specific geometry (sub)type beforehand and have implemented them.
+Polygon rings are closed, so the first point is counted twice.
 
 ```julia
 npoint(::LineTrait, geom) = 2
-npoint(::TriangleTrait, geom) = 3
-npoint(::RectangleTrait, geom) = 4
-npoint(::QuadTrait, geom) = 4
-npoint(::PentagonTrait, geom) = 5
-npoint(::HexagonTrait, geom) = 6
+npoint(::TriangleTrait, geom) = 4
+npoint(::RectangleTrait, geom) = 5
+npoint(::QuadTrait, geom) = 5
+npoint(::PentagonTrait, geom) = 6
+npoint(::HexagonTrait, geom) = 7
 ```
 
 # Implementations
