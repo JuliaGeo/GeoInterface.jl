@@ -595,6 +595,8 @@ end
     @test corners[3] == (3.0, 4.0)  # top-right
     @test corners[4] == (1.0, 4.0)  # top-left
     @test corners[5] == (1.0, 2.0)  # closed ring
+    # Packages without a rectangle type get a polygon
+    @test GeoInterface.convert(ConvertTestModule, extent) == ConvertTestModule.TestPolygon()
     
     @test testgeometry(extent)
 end

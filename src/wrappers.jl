@@ -315,6 +315,18 @@ for (geomtype, trait, childtype, child_trait, length_check, nesting) in (
     end
 end
 
+# Rectangles, such as `Extents.Extent`, convert to a Polygon of their ring
+geointerface_geomtype(::RectangleTrait) = Polygon
+convert(::Type{Polygon}, t::RectangleTrait, geom) =
+    Polygon(collect(getring(t, geom)); extent=extent(t, geom), crs=crs(t, geom))
+# Packages without a rectangle type get a polygon
+function convert(package::Module, t::RectangleTrait, geom)
+    if isdefined(package, :geointerface_geomtype) && applicable(package.geointerface_geomtype, t)
+        return convert(package.geointerface_geomtype(t), t, geom)
+    end
+    return convert(package, PolygonTrait(), convert(Polygon, t, geom))
+end
+
 function _nice_geom_str(geom, ::Bool, ::Bool, ::Int) 
     io = IOBuffer()
     show(io, MIME"text/plain"(), geom)
