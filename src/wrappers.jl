@@ -118,6 +118,10 @@ for (geomtype, trait, childtype, child_trait, length_check, nesting) in (
         # (:TIN, :TINTrait, :Triangle, :TriangleTrait, nothing, 3),
     )
 
+    # The message is built here, so throwing the error doesn't print a function or type at runtime
+    length_error_message = isnothing(length_check) ? "" :
+        "Length of array must be $(length_check.f) $(length_check.x) for $geomtype"
+
     # Prepare docstring example
     childname = lowercase(string(childtype))
     example_child_geoms = if geomtype == :Polygon
@@ -278,7 +282,7 @@ for (geomtype, trait, childtype, child_trait, length_check, nesting) in (
             # Where the next level down is the child geometry
             if isnothing(children_match)
                 if $(!isnothing(length_check))
-                    $length_check(Base.length(geom)) || _length_error($geomtype, $length_check, geom)
+                    $length_check(Base.length(geom)) || _length_error($length_error_message)
                 end
                 Z1 = isnothing(Z) ? is3d(first(geom)) : Z
                 M1 = isnothing(M) ? ismeasured(first(geom)) : M
@@ -353,7 +357,7 @@ end
 
 @noinline _wrong_child_error(geomtype, C, child) = throw(ArgumentError("$geomtype must have child objects with trait $C, got $(typeof(child)) with trait $(geomtrait(child))"))
 @noinline _argument_error(T, A) = throw(ArgumentError("$T does not have $A"))
-@noinline _length_error(T, f, x) = throw(ArgumentError("Length of array must be $(f.f) $(f.x) for $T"))
+@noinline _length_error(message::String) = throw(ArgumentError(message))
 @noinline _parent_type_error(trait, child_trait, geom) = throw(ArgumentError("Object $geom is not a $trait geometry or array of $child_trait child geometries"))
 @noinline _not_a_point_error(geom) = throw(ArgumentError("Object $geom is not a PointTrait geometry"))
 
