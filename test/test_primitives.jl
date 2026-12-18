@@ -205,7 +205,7 @@ GeoInterface.crs(::RasterTrait, ::Raster) = GeoFormatTypes.EPSG(4326)
         @test testgeometry(geom)
         @test GeoInterface.nring(geom) == 1
         @test GeoInterface.nhole(geom) == 0
-        @test GeoInterface.npoint(geom) == 3
+        @test GeoInterface.npoint(geom) == 4  # closed ring
 
         geom = MyEmptyPolygon()
         @test GeoInterface.isempty(geom)
@@ -280,7 +280,7 @@ end
 @testset "Defaults" begin
     @test GeoInterface.subtrait(TINTrait()) == TriangleTrait
     @test GeoInterface.nring(QuadTrait(), ()) == 1
-    @test GeoInterface.npoint(QuadTrait(), ()) == 4
+    @test GeoInterface.npoint(QuadTrait(), ()) == 5
 end
 
 @testset "Feature" begin
@@ -595,6 +595,7 @@ end
     @test corners[3] == (3.0, 4.0)  # top-right
     @test corners[4] == (1.0, 4.0)  # top-left
     @test corners[5] == (1.0, 2.0)  # closed ring
+    @test GeoInterface.npoint(extent) == length(corners)
     
     @test testgeometry(extent)
 end

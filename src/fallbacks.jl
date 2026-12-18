@@ -96,15 +96,16 @@ getcoord(t::AbstractPointTrait, geom) = (getcoord(t, geom, i) for i in 1:ncoord(
 
 ## Special geometries
 npoint(::LineTrait, geom) = 2
-npoint(::TriangleTrait, geom) = 3
+# Polygon rings are closed, so they repeat the first point
+npoint(::TriangleTrait, geom) = 4
 nring(::TriangleTrait, geom) = 1
-npoint(::RectangleTrait, geom) = 4
+npoint(::RectangleTrait, geom) = 5
 nring(::RectangleTrait, geom) = 1
-npoint(::QuadTrait, geom) = 4
+npoint(::QuadTrait, geom) = 5
 nring(::QuadTrait, geom) = 1
-npoint(::PentagonTrait, geom) = 5
+npoint(::PentagonTrait, geom) = 6
 nring(::PentagonTrait, geom) = 1
-npoint(::HexagonTrait, geom) = 6
+npoint(::HexagonTrait, geom) = 7
 nring(::HexagonTrait, geom) = 1
 
 # TODO Only simple if it's also not intersecting itself, except for its endpoints
